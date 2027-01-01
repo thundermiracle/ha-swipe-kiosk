@@ -30,7 +30,7 @@
   });
 
   var ha = host('home-assistant', document.body);
-  ha.hass = { user: { id: 'me' }, language: 'ja', kioskMode: false, panels: { lovelace: { component_name: 'lovelace' } } };
+  ha.hass = { user: { id: 'me' }, language: env.language || 'ja', kioskMode: false, panels: { lovelace: { component_name: 'lovelace' } } };
   window.addEventListener('hass-kiosk-mode', function (e) { ha.hass.kioskMode = e.detail.enable; });
 
   var root = host('hui-root', host('ha-panel-lovelace', host('home-assistant-main', ha)));

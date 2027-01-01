@@ -73,6 +73,7 @@ test('?kiosk=on は端末に残り、URL から消える', 'pc', true, async w =
   same([w.localStorage.getItem('swipe-kiosk'), w.location.search], ['on', '?x=1'], '保存と URL');
 }, { query: '?x=1&kiosk=on' });
 test('?kiosk=off で、タブレットでも通常の表示になる', 'tablet', true, normal, { query: '?kiosk=off' });
+test('?kiosk=on でも、kiosk: false のダッシュボードは通常の表示', 'tablet', { kiosk: false }, normal, { query: '?kiosk=on' });
 test('?kiosk に決まった値以外が来たら、何も保存しない', 'pc', true, async w => {
   await normal(w);
   same(w.localStorage.length, 0, '保存した数');
@@ -109,6 +110,30 @@ test('タブ名に HTML が書かれていても、文字として出す', 'tabl
   ok(title(w).textContent.includes('<img'), 'タブ名が文字で出ていない');
   ok(!w.fake.root.shadowRoot.querySelector('img') && !w.hacked, 'HTML として解釈された');
 }, { views: [{ title: '<img src=x onerror="hacked=1">', icon: '"><img src=x onerror="hacked=1">' }, { title: '照明' }] });
+
+// ---- 言語 ----
+for (const [language, exit, resume, prep, avg, max] of [
+  ['en', 'Show menu and header', 'Back to full screen', 'prep', 'avg', 'max'],
+  ['ja', 'メニューとヘッダーを表示', '全画面に戻す', '準備', '平均', '最大'],
+  ['zh-Hans', '显示侧边栏和顶栏', '返回全屏', '准备', '平均', '最大'],
+  ['zh-Hant', '顯示側邊欄與頂部列', '返回全螢幕', '準備', '平均', '最大'],
+  ['fr', 'Show menu and header', 'Back to full screen', 'prep', 'avg', 'max'] // 用意のない言語には英語を出す
+]) {
+  test(`HA の言語に合わせて文言が変わる: ${language}`, 'tablet', { debug: true }, async w => {
+    const debug = () => [...w.fake.root.shadowRoot.children].map(e => e.textContent).find(t => t.startsWith('swipe-kiosk ')) || '';
+    await fullscreen(w);
+    await until(debug, '隣のタブの用意が終わらない');
+    await swipe(w, [600, 200], [200, 205]);
+    ok(new RegExp(`^swipe-kiosk dev / ${prep} \\d+ms( / ${avg} \\d+fps / ${max} \\d+ms)?$`).test(debug()), 'debug の表示: ' + debug());
+    await fullscreen(w);
+    title(w).click();
+    const button = w.fake.view().querySelector('.sk-exit');
+    same(button.textContent, exit, '一覧の下のボタン');
+    button.click();
+    await until(() => w.fake.$('.sk-resume'), '通常の表示に戻らない');
+    same(w.fake.$('.sk-resume').textContent, resume, '右下のボタン');
+  }, { language });
+}
 
 // ---- スワイプ ----
 test('左へスワイプすると、次のタブへ移る', 'phone', true, async w => {
@@ -155,7 +180,7 @@ async function runCase(c, i) {
   localStorage.clear();
   const d = DEVICE[c.device], config = { views: c.extra.views || VIEWS };
   if (c.options !== undefined) config.swipe_kiosk = c.options;
-  envs['case' + i] = { ...d, config: JSON.parse(JSON.stringify(config)), noCache: c.extra.noCache };
+  envs['case' + i] = { ...d, config: JSON.parse(JSON.stringify(config)), noCache: c.extra.noCache, language: c.extra.language };
   const frame = document.createElement('iframe');
   frame.name = 'case' + i;
   frame.width = d.screen[0];
