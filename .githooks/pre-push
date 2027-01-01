@@ -1,0 +1,13 @@
+#!/bin/sh
+# 公開リポジトリでは push した時点で誰でも読めるので、push の前に調べて止める。
+# 使うには、clone したあとに一度だけ: cp .githooks/pre-push .git/hooks/
+#
+# 他の人のブランチを checkout していても、その中のプログラムは動かさない。そのために、
+#   - core.hooksPath で .githooks を指さない（checkout しただけで動いてしまう）
+#   - 検査は、手元のファイルではなく、main に入っているものを使う
+check=$(git show refs/heads/main:scripts/check_leaks.py) || exit 1
+while read -r _ref commit _rest; do
+  case $commit in
+    *[!0]*) python3 -I -c "$check" "$commit" </dev/null || exit 1 ;; # 0 だけなら、ブランチの削除
+  esac
+done
