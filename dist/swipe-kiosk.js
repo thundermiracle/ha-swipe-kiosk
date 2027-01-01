@@ -22,6 +22,27 @@
   if (window.__swipeKiosk) return;
 
   // ---- 共通 ----
+  // 画面に出す文言。キーは HA の言語コードで、ここにない言語には英語を出す
+  var TEXT = {
+    en: {
+      exit: 'Show menu and header', resume: 'Back to full screen',
+      prep: 'prep', avg: 'avg', max: 'max', plain: 'no animation'
+    },
+    ja: {
+      exit: 'メニューとヘッダーを表示', resume: '全画面に戻す',
+      prep: '準備', avg: '平均', max: '最大', plain: '簡易モード'
+    },
+    'zh-Hans': {
+      exit: '显示侧边栏和顶栏', resume: '返回全屏',
+      prep: '准备', avg: '平均', max: '最大', plain: '无动画'
+    },
+    'zh-Hant': {
+      exit: '顯示側邊欄與頂部列', resume: '返回全螢幕',
+      prep: '準備', avg: '平均', max: '最大', plain: '無動畫'
+    }
+  };
+  function words(root) { return TEXT[root.hass.language] || TEXT.en; }
+
   function findRoot() {
     var ha = document.querySelector('home-assistant');
     var main = ha && ha.shadowRoot && ha.shadowRoot.querySelector('home-assistant-main');
@@ -474,13 +495,13 @@
   P.report = function () {
     var o = options(this.root);
     if (!o || !o.debug) return;
-    var label = this.label, g = this.stats.gaps, text = 'swipe-kiosk ' + VERSION;
-    if (this.stats.prep) text += ' / 準備 ' + this.stats.prep;
+    var label = this.label, g = this.stats.gaps, w = words(this.root), text = 'swipe-kiosk ' + VERSION;
+    if (this.stats.prep) text += ' / ' + w.prep + ' ' + this.stats.prep;
     if (g.length > 3) {
       var sum = g.reduce(function (a, b) { return a + b; }, 0);
-      text += ' / 平均 ' + Math.round(1000 * g.length / sum) + 'fps / 最大 ' + Math.round(Math.max.apply(null, g)) + 'ms';
+      text += ' / ' + w.avg + ' ' + Math.round(1000 * g.length / sum) + 'fps / ' + w.max + ' ' + Math.round(Math.max.apply(null, g)) + 'ms';
     }
-    if (this.plain) text += ' / 簡易モード';
+    if (this.plain) text += ' / ' + w.plain;
     if (!label) {
       label = this.label = document.createElement('div');
       label.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:calc(8px + env(safe-area-inset-bottom, 0px));z-index:9;padding:4px 8px;border-radius:6px;' +
@@ -497,10 +518,6 @@
   var GAP_PX = 12;
   var TITLE_WAIT_MS = 3000;    // タブ名を出せないとき、通常の表示に戻すまで
 
-  var TEXT = {
-    ja: { exit: 'メニューとヘッダーを表示', resume: '全画面に戻す' },
-    en: { exit: 'Show menu and header', resume: 'Back to full screen' }
-  };
   var CSS_TEXT = [
     // .header 自体は残す。アプリが時計などの裏まで画面を広げるとき、その帯の背景になる（普段は高さ 0）
     ':host([swipe-kiosk]){--header-height:0px}',
@@ -567,7 +584,6 @@
     ownsHaKiosk = on;
     window.dispatchEvent(new CustomEvent('hass-kiosk-mode', { detail: { enable: on } }));
   }
-  function words(root) { return TEXT[/^ja/.test(root.hass.language) ? 'ja' : 'en']; }
   function viewName(root, idx) {
     var views = root.lovelace.config.views, v = views[idx], panel = root.hass.panels[panelPath()];
     return v.title || (views.length === 1 && panel && panel.title) || (v.icon ? '' : v.path || String(idx + 1));
