@@ -1,63 +1,67 @@
 # ha-swipe-kiosk
 
-Home Assistant のダッシュボードを、タブレットで使いやすくするプラグインです。
+English | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
-- **スワイプ**: 指に追従する横スワイプで、ダッシュボードのタブを切り替えます。スマホでも動きます。
-- **全画面**: Android タブレットで開いたときだけ、左メニューとヘッダーを隠します。今のタブ名は左上（バッジと同じ行）に出ます。
+A plugin that makes Home Assistant dashboards easier to use on a tablet.
 
-![通常の表示と、全画面の表示](docs/overview.svg)
+- **Swipe**: swipe sideways to change dashboard tabs. The page follows your finger. Works on phones too.
+- **Full screen**: hides the side menu and the header, by default only on Android tablets. The name of the current tab moves to the top left, in the same row as the badges.
 
-必要なもの: Home Assistant 2026.1 以降
+![The normal view and the full screen view](docs/overview.svg)
+
+*Left: the normal view. Right: full screen, where only the tab name remains and a sideways swipe changes the tab.*
+
+Requires Home Assistant 2026.1 or later.
 
 <!-- ha-marketplace:exclude-start -->
-## 入れ方
+## Install
 
-### Marketplace から入れる（HA 2026.11 以降）
+### From the Marketplace (Home Assistant 2026.11 or later)
 
-[![自分の HA の Marketplace で開く](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thundermiracle&repository=ha-swipe-kiosk&category=plugin)
+[![Open this repository in the Marketplace of your Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thundermiracle&repository=ha-swipe-kiosk&category=plugin)
 
-1. 上のボタンを押すか、設定 → Marketplace → 右上の「リンクから追加」（Add from link）に `thundermiracle/ha-swipe-kiosk` を入れて追加します。
-   初めてのときは、GitHub への接続を求められます。
-2. 追加された Swipe Kiosk を開いてインストールし、ブラウザーを再読み込みします。ファイルの配置とリソースの登録は自動です。
-3. 下の「ダッシュボードで有効にする」を行います。
+1. Select the button above. Or go to **Settings** > **Marketplace**, select **Add from link** at the top right, and enter `https://github.com/thundermiracle/ha-swipe-kiosk`.
+   The first time, Home Assistant asks you to connect GitHub.
+2. Open **Swipe Kiosk**, install it, and reload your browser. The file and the dashboard resource are set up for you.
+3. [Turn it on for a dashboard](#turn-it-on-for-a-dashboard).
 
-HA 2026.10 以前では、手順 1 の代わりに、HACS の ⋮ → Custom repositories から、種類「Dashboard」で追加します。
+On Home Assistant 2026.10 or earlier, replace step 1: in HACS, select ⋮ > **Custom repositories** and add this repository with the type **Dashboard**.
 
-### 手で入れる
+### By hand
 
-1. [最新の Release](https://github.com/thundermiracle/ha-swipe-kiosk/releases/latest) の `swipe-kiosk.js` を、HA の `/config/www/swipe-kiosk/` に置きます。
-   `www` フォルダを新しく作ったときは、HA を一度再起動します。
-2. 設定 → ダッシュボード → 右上の ⋮ → リソース → リソースを追加（種類は「JavaScript モジュール」）
+1. Download `swipe-kiosk.js` from the [latest release](https://github.com/thundermiracle/ha-swipe-kiosk/releases/latest) and put it in `/config/www/swipe-kiosk/` in Home Assistant.
+   If you just created the `www` folder, restart Home Assistant once.
+2. Go to **Settings** > **Dashboards**, select ⋮ at the top right > **Resources** > **Add resource**, and add this URL as a **JavaScript module**:
 
    ```
-   /local/swipe-kiosk/swipe-kiosk.js?v=1.0.0
+   /local/swipe-kiosk/swipe-kiosk.js?v=1
    ```
-3. 下の「ダッシュボードで有効にする」を行います。
+3. [Turn it on for a dashboard](#turn-it-on-for-a-dashboard).
 
-あとから Marketplace に切り替えるときは、手で登録したリソースを先に消します。
+To switch to the Marketplace later, first delete the resource you added by hand.
 <!-- ha-marketplace:exclude-end -->
 
-## ダッシュボードで有効にする
+## Turn it on for a dashboard
 
-1. 使いたいダッシュボードで、編集（鉛筆）→ ⋮ → 詳細設定エディタ（Raw configuration editor）を開き、一番上に1行足して保存します。
+1. Open the dashboard and select the pencil to edit it, then ⋮ > **Raw configuration editor**. Add this line at the very top and save.
 
    ```yaml
    swipe_kiosk: true
    ```
-2. タブレットやスマホで HA を開き直します。
+2. Open Home Assistant again on your tablet or phone.
 
-## 使い方（全画面のとき）
+## Using full screen
 
-左上のタブ名を押すと、タブの一覧が開きます。
+Tap the tab name at the top left to open the list of tabs.
 
-- 一覧からタブを選んで移動できます。
-- 「メニューとヘッダーを表示」で、編集や設定のための通常の表示に戻ります。右下の「全画面に戻す」を押すか、HA を開き直すと、全画面に戻ります。
+- Tap a tab in the list to go to it.
+- **Show menu and header** brings back the normal view for editing and settings. To return, tap **Back to full screen** at the bottom right, or open Home Assistant again.
 
-編集中、サブビュー、`swipe_kiosk` を書いていない画面では、メニューとヘッダーは隠れません。
+The menu and the header stay visible while you edit, in subviews, and on dashboards without `swipe_kiosk`.
 
-## 設定
+## Settings
 
-省略したものは初期値になります。
+Anything you leave out uses its default.
 
 ```yaml
 swipe_kiosk:
@@ -65,59 +69,67 @@ swipe_kiosk:
   kiosk: android_tablet
 ```
 
-| 項目 | 値 | 内容 |
+| Option | Value | What it does |
 |---|---|---|
-| `swipe` | `true`（初期値）/ `false` | スワイプでタブを切り替える |
-| `kiosk` | `android_tablet`（初期値） | Android タブレットだけ全画面 |
-| | `tablet` | Android タブレットと iPad |
-| | `all` | すべての端末 |
-| | `false` | 全画面を使わない |
-| `debug` | `true` / `false`（初期値） | 画面の下に、スワイプの fps を出す |
+| `swipe` | `true` (default) / `false` | Change tabs by swiping |
+| `kiosk` | `android_tablet` (default) | Full screen on Android tablets only |
+| | `tablet` | Full screen on Android tablets and iPads |
+| | `all` | Full screen on every device |
+| | `false` | Never full screen |
+| `debug` | `true` / `false` (default) | Show the frame rate of your swipes at the bottom of the screen |
 
-### 1台だけ変える
+### Change one device only
 
-その端末のブラウザーで、URL の末尾に次を付けて一度開きます。端末に保存されます。
+In the browser of that device, open the dashboard once with one of these at the end of the URL. That browser remembers it.
 
-- `?kiosk=on`: 必ず全画面（タブレットと判定されないとき、PC で見た目を確かめたいとき）
-- `?kiosk=off`: 全画面にしない
-- `?kiosk=auto`: 元に戻す
+- `?kiosk=on`: always full screen, except on dashboards with `kiosk: false` (for a tablet that isn't recognized, or to see how it looks on a PC)
+- `?kiosk=off`: never full screen
+- `?kiosk=auto`: follow the `kiosk` setting of the dashboard again
 
-## 更新
+### Language
 
-- **Marketplace から入れた場合**: 新しい Release が出ると、設定 → 更新 に出ます（HA が確認するのは 48 時間おきと、起動したとき）。
-- **手で入れた場合**: `swipe-kiosk.js` を差し替え、リソースの URL の `?v=` の数字を変えます。変えないと、端末に残った古いファイルが使われ続けます。
+The buttons follow the language of your Home Assistant profile: English, Japanese, Simplified Chinese, or Traditional Chinese. In any other language, they are in English.
 
-## 知っておくこと
+## Updates
 
-- HA の公開されていない作りを使うため、HA の更新で動かなくなることがあります。そのときは、スワイプはアニメーションなしの切り替えに、全画面は通常の表示に戻るようにしてあります。
-- Android 自体の上下のバーや、ブラウザーのアドレス欄は隠しません。
-- 開いた直後は、プラグインが読み込まれるまで一瞬ヘッダーが見えます。
+- **Installed from the Marketplace**: a new release shows up at the top of **Settings**. Home Assistant checks for one when it starts and every 48 hours.
+- **Installed by hand**: replace `swipe-kiosk.js` and change the number after `?v=` in the URL of the resource. If you don't, your devices keep using the old file they saved.
+
+## Good to know
+
+- The plugin relies on internal parts of Home Assistant, so a Home Assistant update can break it. If that happens, the plugin tries to fall back: swiping changes tabs without the animation, and full screen returns to the normal view.
+- It doesn't hide the system bars of Android or the address bar of the browser.
+- Right after you open a dashboard, you see the header for a moment, until the plugin has loaded.
 
 <!-- ha-marketplace:exclude-start -->
-## 開発
+## Development
 
-`dist/swipe-kiosk.js` を直接編集します。ビルドも、追加で入れるものもありません。
+Edit `dist/swipe-kiosk.js` directly. There is no build step and nothing else to install.
 
 ```bash
-cp .githooks/pre-push .git/hooks/      # clone したあとに一度だけ。push の前に検査が走る
-python3 test/run.py                    # プラグインのテスト（Chrome か Brave を使う）
-python3 -m unittest discover -s test   # スクリプトのテスト
+cp .githooks/pre-push .git/hooks/      # once after cloning: checks your commits before every push
+python3 test/run.py                    # tests for the plugin (uses Chrome or Brave)
+python3 -m unittest discover -s test   # tests for the scripts
 ```
 
-自宅や個人の情報は入れません。例・テスト・図には、実際のダッシュボードの画面やタブ名を写さず、作った名前を使います。IP アドレス、位置、メールアドレス、鍵、画像などが混ざったコミットは、push の前に止めます（CI でも調べますが、push のあとなので知らせるだけです）。人や部屋の名前は見分けられないので、自分でも読み返します。
+Keep information about your home and yourself out of this repository. In examples, tests, and pictures, use made-up names instead of copying the screens or tab names of a real dashboard. The hook stops a push if a commit contains things like IP addresses, locations, email addresses, keys, or images. CI checks for them too, but only after the push, so all it can do is tell you. Neither of them recognizes the names of people or rooms, so read your changes yourself as well.
 
-main に push すると、CI がテストのあとに番号を決め、`swipe-kiosk.js` を付けた Release を作ります。番号はコミットの書き出しで決まるので、手では変えません。
+When you push to main, CI runs the tests, picks the version number, and creates a release with `swipe-kiosk.js`. The start of the commit message decides the number, so don't change it by hand.
 
-| コミット | 番号 |
+| Commit | Version |
 |---|---|
 | `fix: …` / `perf: …` | 1.0.0 → 1.0.1 |
 | `feat: …` | 1.0.0 → 1.1.0 |
-| `feat!: …` / 本文に `BREAKING CHANGE: …` | 1.0.0 → 2.0.0 |
-| `docs:` / `test:` / `ci:` など | Release を作らない |
+| `feat!: …` / `BREAKING CHANGE: …` in the body | 1.0.0 → 2.0.0 |
+| `docs:` / `test:` / `ci:` and others | No release |
 
-他の人の PR は、手元で動かさずに CI で確かめます。題名と本文が Release の番号と更新内容になるので、読んでから取り込みます。
+Home Assistant shows the subjects of `feat`, `fix`, and `perf` commits as the release notes, so write those in English.
 
-## ライセンス
+Test pull requests from others in CI, not on your own machine. Their commit messages (and the title, if you squash) decide the version number and the release notes, so read them before you merge.
+
+The words on the screen are in `TEXT` at the top of `dist/swipe-kiosk.js`. When you change a README, change the other languages too.
+
+## License
 
 [MIT](LICENSE)
 <!-- ha-marketplace:exclude-end -->
