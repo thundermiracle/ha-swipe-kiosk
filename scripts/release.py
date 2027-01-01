@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'dist' / 'swipe-kiosk.js'
 HEADER = re.compile(r'^(\w+)(?:\([^)]*\))?(!)?: *(.+)$')
-SECTIONS = (('breaking', '使い方が変わるもの'), ('feat', '新機能'), ('fix', '修正'), ('perf', '改善'))
+SECTIONS = (('breaking', 'Breaking changes'), ('feat', 'New features'), ('fix', 'Fixes'), ('perf', 'Improvements'))
 
 
 def git(*args):
@@ -56,7 +56,7 @@ def next_version(tag, found):
 
 def notes(tag, found):
     if not tag:
-        return '最初の Release です。\n'
+        return 'First release.\n'
     return '\n'.join(f'## {title}\n\n' + ''.join(f'- {t}\n' for t in found[kind])
                      for kind, title in SECTIONS if kind in found)
 

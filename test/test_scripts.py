@@ -21,8 +21,8 @@ class Release(unittest.TestCase):
         self.assertIsNone(self.version('docs: x', 'ci: y', 'ただのメモ'))
 
     def test_notes(self):
-        found = release.classify([('fix: 直した', ''), ('feat: 足した', ''), ('ci: 内輪の話', '')])
-        self.assertEqual(release.notes('v1.0.0', found), '## 新機能\n\n- 足した\n\n## 修正\n\n- 直した\n')
+        found = release.classify([('fix: mended', ''), ('feat: added', ''), ('ci: 内輪の話', '')])
+        self.assertEqual(release.notes('v1.0.0', found), '## New features\n\n- added\n\n## Fixes\n\n- mended\n')
 
     def test_stamp(self):
         out = release.stamp(release.SOURCE.read_text('utf-8'), '9.8.7')
